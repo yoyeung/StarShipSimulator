@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<title>星艦第 16 次試飛模擬器</title>
+<meta name="claude:search" content="Interactive 3D simulator of SpaceX Starship Flight 16 (21-22 December 2026), from liftoff at Starbase to both tower catches. Play, pause, scrub the 22.5-hour timeline, orbit the camera around the ship, booster, tower or Earth, and zoom from metres to the whole planet. Dark full-screen space view with speed, altitude and engine readouts. Interface in Traditional Chinese or English, with a one-tap switch. Rocket launch simulation, 太空發射模擬, 星艦 IFT-16.">
+<meta name="description" content="SpaceX 星艦第 16 次試飛 3D 模擬器。Interactive 3D simulator of Starship Flight 16, liftoff to both tower catches.">
+<script>try{var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("ft16.lang");if(l==="en")document.documentElement.lang="en"}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Noto+Sans+HK:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f3f2;--mut:#c3bcc2;--b:#9fd0ff;--s:#ff8fb0;--pan:rgba(16,12,20,.78);--line:rgba(255,255,255,.2)}
+*{box-sizing:border-box;min-width:0}[hidden],html[lang=en] body [lang^=zh]:not(button),html[lang^=zh] body [lang=en]:not(button){display:none!important}
+html,body{height:100%}body{margin:0;background:#07060a;color:var(--ink);font:16px/1.5 Barlow,"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;overflow:hidden;color-scheme:dark}
+button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#view.drag{cursor:grabbing}
+.mk{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s;font-size:14px;font-weight:500;text-shadow:0 1px 4px #000,0 0 2px #000;white-space:nowrap}
+.mk::before{content:"";position:absolute;width:11px;height:11px;border:2px solid var(--c);border-radius:50%;transform:translate(-50%,-50%)}.mk b{position:absolute;left:12px;top:-11px;font-weight:500}
+header{position:fixed;inset:0 0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 46px max(20px,env(safe-area-inset-left));display:flex;gap:20px;justify-content:space-between;align-items:flex-start;pointer-events:none;background:linear-gradient(rgba(7,6,10,.66),rgba(7,6,10,0))}
+header>*{pointer-events:auto}#cap{max-width:31em;pointer-events:none}h1 i{font-style:normal}h1{font-size:14px;font-weight:500;color:var(--mut);margin:0}
+#evName{font-size:clamp(24px,3.3vw,38px);font-weight:700;line-height:1.15;margin:3px 0 7px}#evText{margin:0;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:6px;background:var(--pan);border:1px solid var(--line);font-size:15px;font-weight:500;white-space:nowrap;flex:none}
+.btn:hover{border-color:#fff}.btn[aria-pressed=true]{background:var(--ink);color:#120e16;border-color:var(--ink)}
+footer{position:fixed;inset:auto 0 0;padding:54px max(20px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:linear-gradient(rgba(7,6,10,0),rgba(7,6,10,.52) 45%,rgba(7,6,10,.88));pointer-events:none}footer>*{pointer-events:auto}
+#tele{text-shadow:0 1px 3px rgba(0,0,0,.65);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px;align-items:end;margin-bottom:10px;pointer-events:none}
+.veh{display:grid;grid-template-columns:74px minmax(0,1fr);gap:2px 14px;max-width:390px;transition:opacity .5s}.veh.dim{opacity:.5}#boxS{justify-self:end;width:100%}
+.veh svg{width:74px;height:74px;grid-row:1/4}.veh circle{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.42);stroke-width:.09}.veh circle.lit{fill:var(--c);stroke:#fff}
+.veh b{font-weight:600;font-size:15px;color:var(--c)}.veh b span{color:var(--ink);font-weight:400;margin-inline-start:8px}
+.nums{display:flex;gap:22px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut)}.nums strong{font-size:27px;line-height:1.1;font-weight:500;color:var(--ink);margin-inline-end:5px}
+.prop{height:4px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden;margin-top:4px}.prop i{display:block;height:100%;background:var(--c)}
+#mid{text-align:center}#clock{font-size:clamp(34px,4.4vw,54px);line-height:1;font-weight:500;font-variant-numeric:tabular-nums}#utc,#pos{font-size:14px;color:var(--mut)}
+#track{position:relative;height:46px;cursor:pointer;touch-action:none;pointer-events:auto}#track svg{position:absolute;inset:0;width:100%;height:44px}#altS{fill:var(--s);opacity:.26}#altB{fill:var(--b);opacity:.55}
+#track::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:rgba(255,255,255,.26)}#fill{position:absolute;left:0;bottom:0;height:3px;background:#fff;z-index:1}
+#ticks i{position:absolute;bottom:0;width:2px;height:10px;margin-left:-1px;background:rgba(255,255,255,.75)}#head{position:absolute;bottom:-5px;top:0;width:2px;margin-left:-1px;background:#fff;z-index:2}#head::after{content:"";position:absolute;bottom:0;left:-6px;width:14px;height:14px;border-radius:50%;background:#fff}
+#chap{display:flex;margin-top:3px}#chap button{min-height:34px;padding:4px 2px 0;font-size:14px;color:var(--mut);text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#chap .on{color:#fff;font-weight:700}#chap button:hover{color:#fff}
+#ctl{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between;margin-top:6px}#ctl>div{display:flex;gap:6px;align-items:center}#play{min-width:74px;background:var(--ink);color:#120e16}
+#rate{appearance:none;font-size:16px}#rate option{background:#17131c;color:#fff}#rnow{font-size:14px;color:var(--mut);min-width:6em;font-variant-numeric:tabular-nums}#cams{overflow-x:auto;scrollbar-width:none}
+#info{position:fixed;inset:0 0 0 auto;width:min(620px,100%);background:#120e16;border-left:1px solid var(--line);overflow-y:auto;padding:22px max(24px,env(safe-area-inset-right)) 40px 24px;z-index:5}
+#info h2{font-size:28px;line-height:1.2;margin:4px 0 14px}#info h3{font-size:19px;margin:28px 0 8px}#info p{margin:0 0 10px;max-width:38em}#close{position:sticky;top:0;float:right}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-weight:500;color:var(--mut)}td,th{text-align:start;padding:7px 10px 7px 0;border-bottom:1px solid rgba(255,255,255,.13);vertical-align:top}.num{font-variant-numeric:tabular-nums;white-space:nowrap}td button{padding:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--s)}.mut{color:var(--mut)}
+#src{list-style:none;padding:0;margin:0}#src li{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.13)}#src a{color:var(--b)}#src span{display:block;color:var(--mut);font-size:15px}
+#load{position:fixed;inset:0;background:#07060a;display:grid;place-content:center;gap:12px;z-index:9;padding:24px;transition:opacity .7s}#load.gone{opacity:0;pointer-events:none}#load strong{font-size:clamp(28px,5vw,46px);line-height:1.1}#load div{height:3px;background:rgba(255,255,255,.18)}#bar{display:block;height:100%;width:3%;background:var(--s);transition:width .3s}#loadmsg{color:var(--mut)}
+@media(max-width:900px){#tele{gap:14px}.veh{grid-template-columns:52px minmax(0,1fr);gap:2px 10px}.veh svg{width:52px;height:52px}.nums{gap:12px;flex-wrap:wrap}.nums strong{font-size:21px}.veh b span{display:block;margin:0;font-size:14px}}
+@media(max-width:640px){header{padding-inline:16px;gap:10px}footer{padding-inline:16px;padding-top:50px}#evText{font-size:15px;line-height:1.42}#cap{flex:1}h1 i{display:none}.tools{flex:none;flex-direction:column;align-items:stretch}.tools .opt{display:none}
+#tele{grid-template-columns:1fr 1fr;gap:8px 14px}#mid{grid-column:1/3;grid-row:1;display:flex;align-items:baseline;justify-content:space-between;text-align:start}#clock{font-size:32px}#pos{display:none}.veh{display:block}.veh svg{display:none}.nums{display:grid;gap:0}.nums strong{font-size:20px}
+#chap button{display:none}#chap .on{display:block;width:100%!important}#ctl{gap:6px}#ctl>div{width:100%}#play{min-width:64px}#rate{flex:1 1 auto;min-width:0}#rnow{min-width:3.6em;text-align:end}.btn{padding:0 10px}#zoomers{display:none!important}html[lang=en] #cams .btn{padding:0 8px;font-size:14px}}
+@media(max-height:700px){#utc,#pos{display:none}#clock{font-size:36px}.veh{grid-template-columns:56px minmax(0,1fr)}.veh svg{width:56px;height:56px}.nums strong{font-size:22px}#track{height:36px}#track svg{height:34px}#chap button{min-height:28px;padding-top:0}#tele{margin-bottom:4px}}
+@media(max-height:560px){#evText,#utc,#pos{display:none}#tele{margin-bottom:2px}#track{height:32px}#track svg{height:30px}footer{padding-top:24px}#chap{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="星艦第 16 次試飛 3D 畫面。拖曳旋轉，滾輪或雙指縮放。" data-en="3D view of Starship Flight 16. Drag to rotate, scroll or pinch to zoom."></canvas>
+<div class="mk" id="mShip" style="--c:var(--s)"><b><span lang="zh-Hant-HK">星艦 Ship 43</span><span lang="en">Ship 43</span></b></div><div class="mk" id="mBoost" style="--c:var(--b)"><b><span lang="zh-Hant-HK">助推器 Booster 23</span><span lang="en">Booster 23</span></b></div><div class="mk" id="mSite" style="--c:#fff"><b>Starbase</b></div>
+<header><div id="cap"><h1><span lang="zh-Hant-HK">Starship Flight 16 模擬器<i>，速度與高度為模型重建</i></span><span lang="en">Starship Flight 16 simulator<i>. Speed and altitude are modelled</i></span></h1><p id="evName"></p><p id="evText"></p></div>
+<div class="tools"><button class="btn" type="button" id="open"><span lang="zh-Hant-HK">數據與來源</span><span lang="en">Data &amp; sources</span></button><button class="btn" type="button" id="lang" lang="en" aria-label="Switch to English">EN</button><button class="btn opt" type="button" id="lines" aria-pressed="true"><span lang="zh-Hant-HK">軌跡線</span><span lang="en">Paths</span></button><button class="btn" type="button" id="sound" aria-pressed="false"><span lang="zh-Hant-HK">聲音</span><span lang="en">Sound</span></button><button class="btn opt" type="button" id="full"><span lang="zh-Hant-HK">全螢幕</span><span lang="en">Full screen</span></button></div></header>
+<footer>
+<div id="tele">
+<div class="veh" id="boxB" style="--c:var(--b)"><svg id="bEng" aria-hidden="true"></svg><b>Booster 23<span id="bSt"></span></b><div class="nums"><span><strong id="bSpd">0</strong>km/h</span><span><strong id="bAlt">0</strong><span lang="zh-Hant-HK">km 高</span><span lang="en">km altitude</span></span></div><div class="prop" title="燃料餘量（模型估算）" data-en="Propellant left (model estimate)"><i id="bProp"></i></div></div>
+<div id="mid"><div id="clock">T-00:00:20</div><div id="utc"></div><div id="pos"></div></div>
+<div class="veh" id="boxS" style="--c:var(--s)"><svg id="sEng" aria-hidden="true"></svg><b>Ship 43<span id="sSt"></span></b><div class="nums"><span><strong id="sSpd">0</strong>km/h</span><span><strong id="sAlt">0</strong><span lang="zh-Hant-HK">km 高</span><span lang="en">km altitude</span></span></div><div class="prop" title="燃料餘量（模型估算）" data-en="Propellant left (model estimate)"><i id="sProp"></i></div></div>
+</div>
+<div id="track" role="slider" tabindex="0" aria-label="任務時間" data-en="Mission time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><path id="altS"/><path id="altB"/></svg><div id="ticks"></div><div id="fill"></div><div id="head"></div></div>
+<div id="chap"></div>
+<div id="ctl"><div><button class="btn" type="button" id="prev" aria-label="上一個事件" data-en="Previous event"><span lang="zh-Hant-HK">上一步</span><span lang="en">Back</span></button><button class="btn" type="button" id="play">暫停</button><button class="btn" type="button" id="next" aria-label="下一個事件" data-en="Next event"><span lang="zh-Hant-HK">下一步</span><span lang="en">Next</span></button>
+<select class="btn" id="rate" aria-label="播放速度" data-en="Playback speed"><option value="auto" data-e="Auto pace">自動節奏</option><option value="0.25">0.25×</option><option value="1" data-e="1× real time">1× 實時</option><option value="2">2×</option><option value="5">5×</option><option value="20">20×</option><option value="100">100×</option><option value="1000">1000×</option></select><span id="rnow"></span></div>
+<div id="cams"><button class="btn" type="button" data-view="auto"><span lang="zh-Hant-HK">自動運鏡</span><span lang="en">Auto cam</span></button><button class="btn" type="button" data-view="ship"><span lang="zh-Hant-HK">星艦</span><span lang="en">Ship</span></button><button class="btn" type="button" data-view="booster"><span lang="zh-Hant-HK">助推器</span><span lang="en">Booster</span></button><button class="btn" type="button" data-view="tower"><span lang="zh-Hant-HK">發射塔</span><span lang="en">Tower</span></button><button class="btn" type="button" data-view="earth"><span lang="zh-Hant-HK">地球</span><span lang="en">Earth</span></button><span id="zoomers" style="display:flex;gap:6px"><button class="btn" type="button" id="zin" aria-label="拉近" data-en="Zoom in">＋</button><button class="btn" type="button" id="zout" aria-label="拉遠" data-en="Zoom out">－</button></span></div></div>
+<span id="evNext" hidden></span>
+</footer>
+<aside id="info" role="dialog" aria-label="數據與來源" data-en="Data and sources" hidden>
+<button class="btn" type="button" id="close"><span lang="zh-Hant-HK">關閉</span><span lang="en">Close</span></button>
+<div lang="zh-Hant-HK"><h2>哪些是實際數據，哪些是重建</h2>
+<p>SpaceX 公布了每個事件的時間，但沒有公布可下載的逐秒遙測。所以本頁以官方時間為骨架，中間的位置、速度和高度由物理模型計算：以 V3 的推力、燃料、重力和大氣阻力作數值積分，再令結果剛好通過官方時間點。</p>
+<p>屏幕上的速度、高度、馬赫數和燃料都是模型值，並非直播畫面的讀數。</p>
+<h3>模型與公開數據對照</h3>
+<table><thead><tr><th>項目</th><th>公開數據</th><th>本頁模型</th></tr></thead><tbody>
+<tr><td>最大動壓</td><td class="num">T+0:58</td><td class="num">T+0:59.5</td></tr>
+<tr><td>軌道</td><td class="num">264 × 275 km</td><td class="num">264 × 275 km</td></tr>
+<tr><td>軌道傾角</td><td class="num">30.5°</td><td class="num">30.50°</td></tr>
+<tr><td>離地點燃著陸引擎</td><td>不足 1 公里</td><td class="num">0.83 km</td></tr>
+<tr><td>亞音速</td><td class="num">T+22:29:47</td><td class="num">當刻馬赫 0.77</td></tr>
+</tbody></table>
+<h3>假設與出入</h3>
+<p>返航燃燒的引擎分段（33 台轉 13 台）參照 V3 早前試飛的做法，Flight 16 的實際數目未見官方公布。著陸燃燒只點着 12 台，是按 Spaceflight Now 等報導。</p>
+<p>星艦捕捉時間以 SpaceX 時間線的 T+22:32:09 為準，Wikipedia 則記為 T+22:31:22。衛星假設平均相隔約 105 秒放出，返航路線按公開描述推算，途中及最後下墜時的船頭方向未見公開數據，屬推測。</p>
+<p>3D 模型根據 V3 的公開尺寸自行繪製（全長約 124 米，直徑 9 米）。隔熱瓦排列、焊縫、外部配件、結霜、煙燻和燒痕按同類載具的常見外觀繪製，並非照 Ship 43 或 Booster 23 的相片逐項複製。塔架和場地設備經簡化。</p>
+<p>Starbase 一帶地面是 2022 年 6 月的航拍照片。發射場其後擴建過，所以場內部分按發射當日的衛星影像重新繪製。</p></div>
+<div lang="en"><h2>What is measured and what is reconstructed</h2>
+<p>SpaceX published the time of every event but no second-by-second telemetry to download. This page takes the official times as fixed points and computes position, speed and altitude between them with a physics model. The model integrates V3 thrust, propellant, gravity and air drag, and is tuned to pass through the official times.</p>
+<p>The speed, altitude, Mach number and propellant on screen are model values, not readings from the webcast.</p>
+<h3>Model against published figures</h3>
+<table><thead><tr><th>Item</th><th>Published</th><th>This model</th></tr></thead><tbody>
+<tr><td>Max Q</td><td class="num">T+0:58</td><td class="num">T+0:59.5</td></tr>
+<tr><td>Orbit</td><td class="num">264 × 275 km</td><td class="num">264 × 275 km</td></tr>
+<tr><td>Inclination</td><td class="num">30.5°</td><td class="num">30.50°</td></tr>
+<tr><td>Height at ship landing burn</td><td>Under 1 km</td><td class="num">0.83 km</td></tr>
+<tr><td>Subsonic</td><td class="num">T+22:29:47</td><td class="num">Mach 0.77 at that time</td></tr>
+</tbody></table>
+<h3>Assumptions and differences</h3>
+<p>The engine steps in the boostback burn (33, then 13) follow earlier V3 flights. No official count for Flight 16 was found. The landing burn uses 12 engines, as reported by Spaceflight Now and others.</p>
+<p>The ship catch follows the SpaceX timeline at T+22:32:09. Wikipedia lists T+22:31:22. Satellites are assumed to leave about 105 seconds apart. The return path is worked out from public descriptions. No data was found for where the nose pointed on the way back and during the final fall, so that is a guess.</p>
+<p>The 3D model was drawn for this page from published V3 dimensions (about 124 m tall, 9 m wide). Tile layout, welds, fittings, frost, soot and scorch marks follow the usual look of these vehicles. They are not copied from photos of Ship 43 or Booster 23. The tower and ground equipment are simplified.</p>
+<p>The ground around Starbase is an aerial photo from June 2022. The launch site has grown since then, so that part was redrawn from the satellite image taken on launch day.</p></div>
+<h3><span lang="zh-Hant-HK">時間線</span><span lang="en">Timeline</span></h3><table><tbody id="tl"></tbody></table>
+<h3><span lang="zh-Hant-HK">來源</span><span lang="en">Sources</span></h3><ul id="src"></ul>
+<div lang="zh-Hant-HK"><h3>操作</h3><p>拖曳旋轉，滾輪或雙指縮放，雙擊拉近。空白鍵播放或暫停，左右鍵跳到上一個或下一個事件，數字鍵 1 至 5 切換鏡頭。</p>
+<p class="mut">愛好者製作，與 SpaceX 沒有關聯。3D 引擎使用 three.js（MIT 授權）。</p></div>
+<div lang="en"><h3>Controls</h3><p>Drag to rotate, scroll or pinch to zoom, double-click to move closer. Space plays or pauses, the left and right arrows jump between events, and keys 1 to 5 switch cameras.</p>
+<p class="mut">Made by a fan. Not affiliated with SpaceX. The 3D engine is three.js (MIT licence).</p></div>
+</aside>
+<div id="load"><strong><span lang="zh-Hant-HK">星艦第 16 次試飛</span><span lang="en">Starship Flight 16</span></strong><div><i id="bar"></i></div><span id="loadmsg"></span></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
