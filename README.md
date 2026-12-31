@@ -4,7 +4,7 @@
 
 用瀏覽器重看 SpaceX Starship Flight 16 全程的 3D 模擬器，由升空、助推器返航、部署衛星、環繞地球到重返大氣層，最後由發射塔接住星艦。可以隨意轉視角、放大縮小，有中文和英文。
 
-**網頁版：https://yoyeung.github.io/StarShipSimulator/**
+**網頁版：https://yoyeung.github.io/StarShipSimulator/?lang=zh**
 
 ![升空後 6 秒](docs/liftoff.jpg)
 
@@ -29,7 +29,7 @@
 
 「自動節奏」會在重要時刻用實時速度，漫長的滑行時段則加快。也可以自己選 0.25 倍至 1000 倍。
 
-網址參數：`?lang=en` 直接開英文版，`?q=0` 用較低畫質，適合較慢的裝置。
+網頁預設用英文。網址參數：`?lang=zh` 直接開中文版，`?q=0` 用較低畫質，適合較慢的裝置。
 
 ## 在自己電腦執行
 
@@ -43,7 +43,7 @@ git clone https://github.com/yoyeung/StarShipSimulator.git
 cd StarShipSimulator && python3 -m http.server 8000
 ```
 
-然後打開 http://localhost:8000/ 。
+然後打開 http://localhost:8000/?lang=zh 。
 
 ## 製作過程
 

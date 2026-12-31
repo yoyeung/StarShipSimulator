@@ -4,7 +4,7 @@
 
 A 3D simulator that replays the whole of SpaceX Starship Flight 16 in the browser: liftoff, booster return, satellite deployment, a day in orbit, re-entry, and the ship being caught by the tower. Rotate and zoom freely, in Chinese or English.
 
-**Open it: https://yoyeung.github.io/StarShipSimulator/?lang=en**
+**Open it: https://yoyeung.github.io/StarShipSimulator/**
 
 ![Booster 23 above the launch mount in the English version](docs/booster-catch-en.jpg)
 
@@ -29,7 +29,7 @@ A 3D simulator that replays the whole of SpaceX Starship Flight 16 in the browse
 
 Auto pace runs in real time at key moments and speeds up through the long coasts. You can also pick a fixed speed from 0.25× to 1000×.
 
-URL options: `?lang=en` opens in English, and `?q=0` lowers the quality for slower devices.
+The page opens in English by default. URL options: `?lang=zh` opens in Chinese, and `?q=0` lowers the quality for slower devices.
 
 ## Run it locally
 
@@ -43,7 +43,7 @@ git clone https://github.com/yoyeung/StarShipSimulator.git
 cd StarShipSimulator && python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000/?lang=en.
+Then open http://localhost:8000/.
 
 ## How it was made
 

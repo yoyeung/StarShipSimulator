@@ -71,7 +71,7 @@ export function initUI(api, live) {
     set('sSt', t < 139.5 ? L('與助推器相連', 'Attached to booster') : t > 81129.3 ? L('已被塔架接住', 'Caught by the tower') : live.se.length ? eng(live.se.length) : t >= DEPLOY.t0 && t < DEPLOY.t1 + 60 ? L(`已放出 ${dep}／24 顆衛星`, `${dep} of 24 satellites out`) : t > 1576 && t < 79801 ? L(`軌道第 ${Math.floor(od) + 1} 圈`, `Orbit ${Math.floor(od) + 1}`) : t > 79801 && s.mach > 1 ? L('馬赫 ', 'Mach ') + fmt(s.mach, 1) : L('無動力滑翔', 'Coasting'));
     bd.forEach((c, k) => c.classList.toggle('lit', live.be.includes(k))); sd.forEach((c, k) => c.classList.toggle('lit', live.se.includes(k)));
     $('bProp').style.width = clamp(b.prop / 3650 * 100, 0, 100) + '%'; $('sProp').style.width = clamp(s.prop / 1600 * 100, 0, 100) + '%'; $('boxB').classList.toggle('dim', t > 480);
-    const r = S.rate, on = S.playing; set('rnow', !on ? L('已暫停', 'Paused') : r < 1.95 && r > .95 && r % 1 < .06 ? L('實時', 'Real time') : (r >= 10 ? fmt(Math.round(r)) : fmt(r, 1)) + L(' 倍速', '× speed'));
+    const r = S.rate, on = S.playing; set('rnow', !on ? L('已暫停', 'Paused') : r < 1.95 && r > .95 && r % 1 < .06 ? L('實時', 'Real time') : (r >= 10 ? fmt(Math.round(r)) : fmt(r, 1)) + L(' 倍速', '×'));
     const [la, lo] = TR.latlon(X.sc); set('pos', `${Math.abs(la).toFixed(1)}°${la < 0 ? 'S' : 'N'} ${Math.abs(lo).toFixed(1)}°${lo < 0 ? 'W' : 'E'}`);
   }
   const eng = n => L(`${n} 台引擎運作`, n === 1 ? '1 engine lit' : `${n} engines lit`);
